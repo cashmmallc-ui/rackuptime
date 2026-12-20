@@ -36,6 +36,8 @@ export type Machine = {
   serial: string;
   status: MachineStatus;
   notes: string;
+  /** Machine reference photo: "/machine-photos/..." (bundled) or an uploaded filename served via /api/uploads/. */
+  photoPath: string | null;
   createdAt: string;
 };
 

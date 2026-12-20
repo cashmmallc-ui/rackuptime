@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { MachineStatusBadge } from "@/components/Badges";
 import { ReportForm } from "@/components/ReportForm";
+import { machinePhotoUrl } from "@/lib/machine-photo";
 import type { MachineWithMeta } from "@/lib/types";
 
 export function ReportExperience({ machine }: { machine: MachineWithMeta }) {
   const [current, setCurrent] = useState(machine);
+  const photoUrl = machinePhotoUrl(current.photoPath);
 
   return (
     <div className="report-shell">
@@ -21,6 +23,13 @@ export function ReportExperience({ machine }: { machine: MachineWithMeta }) {
           <div>
             {current.gymName} · {current.zoneName}
           </div>
+          {photoUrl ? (
+            <figure className="report-machine-photo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photoUrl} alt={`Photo of ${current.name}`} />
+              <figcaption>Check this photo matches the machine you are at.</figcaption>
+            </figure>
+          ) : null}
         </div>
       </div>
       <div className="report-card" style={{ display: "grid", gap: 14 }}>

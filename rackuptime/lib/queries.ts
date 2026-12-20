@@ -3,6 +3,7 @@ import { GYM_COOKIE, priorityFromSeverity } from "./constants";
 import { getDb } from "./db";
 import { daysFromNow } from "./format";
 import { createId } from "./ids";
+export { machinePhotoUrl } from "./machine-photo";
 import type {
   DashboardKpis,
   Gym,
@@ -43,6 +44,7 @@ type MachineRow = {
   serial: string;
   status: MachineStatus;
   notes: string;
+  photo_path?: string | null;
   created_at: string;
 };
 type WorkOrderRow = {
@@ -108,6 +110,7 @@ function mapMachine(row: MachineRow): Machine {
     serial: row.serial,
     status: row.status,
     notes: row.notes,
+    photoPath: row.photo_path ?? null,
     createdAt: row.created_at,
   };
 }
@@ -531,6 +534,14 @@ export function createMachine(input: {
       new Date().toISOString(),
     );
   return getMachine(id)!;
+}
+
+
+export function setMachinePhoto(id: string, photoPath: string | null): MachineWithMeta | null {
+  const current = getMachine(id);
+  if (!current) return null;
+  getDb().prepare("UPDATE machines SET photo_path = ? WHERE id = ?").run(photoPath, id);
+  return getMachine(id);
 }
 
 export function updateMachine(

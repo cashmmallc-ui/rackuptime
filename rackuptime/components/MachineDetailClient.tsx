@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { MachineStatusBadge, WorkOrderStatusBadge } from "@/components/Badges";
+import { MachinePhotoPlaceholder } from "@/components/MachineThumb";
 import { QrSvg } from "@/components/QrSvg";
+import { machinePhotoUrl } from "@/lib/machine-photo";
 import { MACHINE_STATUSES } from "@/lib/constants";
 import { formatDateTime } from "@/lib/format";
 import type { MachineStatus, MachineWithMeta, WorkOrderWithMeta, Zone } from "@/lib/types";
@@ -25,6 +27,49 @@ export function MachineDetailClient({
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [showQr, setShowQr] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const photoInput = useRef<HTMLInputElement>(null);
+  const photoUrl = machinePhotoUrl(machine.photoPath);
+
+  async function uploadPhoto(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setPhotoBusy(true);
+    setPhotoError("");
+    try {
+      const body = new FormData();
+      body.append("photo", file);
+      const response = await fetch(`/api/machines/${machine.id}/photo`, { method: "POST", body });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setPhotoError(data.error ?? "Could not upload photo");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setPhotoError("Could not upload photo");
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  async function removePhoto() {
+    if (!window.confirm("Remove this machine photo?")) return;
+    setPhotoBusy(true);
+    setPhotoError("");
+    try {
+      const response = await fetch(`/api/machines/${machine.id}/photo`, { method: "DELETE" });
+      if (!response.ok) {
+        setPhotoError("Could not remove photo");
+        return;
+      }
+      router.refresh();
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
   const [form, setForm] = useState({
     name: machine.name,
     assetTag: machine.assetTag,
@@ -82,7 +127,48 @@ export function MachineDetailClient({
           <p style={{ marginBottom: 0 }}>Scan to report an issue. No login required.</p>
         </section>
         <section className="panel" style={{ padding: 16 }}>
-          <h2 className="display" style={{ marginTop: 0, fontSize: 28 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <h2 className="display" style={{ margin: 0, fontSize: 28 }}>
+              Machine photo
+            </h2>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={photoBusy}
+                onClick={() => photoInput.current?.click()}
+              >
+                {photoBusy ? "Uploading…" : photoUrl ? "Replace photo" : "Upload / Take photo"}
+              </button>
+              {photoUrl ? (
+                <button type="button" className="btn btn-ghost" disabled={photoBusy} onClick={removePhoto}>
+                  Remove
+                </button>
+              ) : null}
+            </div>
+          </div>
+          {/* No capture attribute: on iPhone this lets you choose Take Photo or Photo Library. */}
+          <input
+            ref={photoInput}
+            type="file"
+            accept="image/*"
+            onChange={uploadPhoto}
+            style={{ display: "none" }}
+          />
+          <div className={photoUrl ? "machine-photo-frame" : "machine-photo-frame machine-photo-empty"} style={{ marginTop: 12 }}>
+            {photoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={photoUrl} alt={`Photo of ${machine.name}`} />
+            ) : (
+              <>
+                <MachinePhotoPlaceholder size={56} />
+                <span>No photo yet. Add one so staff and members can spot this machine.</span>
+              </>
+            )}
+          </div>
+          {photoError ? <div style={{ color: "var(--red)", marginTop: 8 }}>{photoError}</div> : null}
+
+          <h2 className="display" style={{ marginTop: 18, fontSize: 28 }}>
             Asset details
           </h2>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>

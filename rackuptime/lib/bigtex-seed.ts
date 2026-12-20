@@ -189,3 +189,10 @@ export const BIG_TEX_MACHINES: ReadonlyArray<
   ["btg-m-163", "zn_btg_cold", "Sissy Squat", "BTG-163", "Strength", "Machine Book group: Quads."],
   ["btg-m-164", "zn_btg_cold", "Sled", "BTG-164", "Functional", "Machine Book group: Full Body."],
 ];
+
+// Real Big Tex Gym machine photos from the "Big Tex Floor Plan" (Drive folder
+// "Big Tex Floor Plan photos"). Floor plan #18 = Recumbent Bike, #17 = Self Powered Treadmill.
+export const BIG_TEX_MACHINE_PHOTOS: Readonly<Record<string, string>> = {
+  "btg-m-001": "/machine-photos/btg-m-001.jpg",
+  "btg-m-002": "/machine-photos/btg-m-002.jpg",
+};

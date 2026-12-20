@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { MachineStatusBadge } from "@/components/Badges";
+import { MachineThumb } from "@/components/MachineThumb";
 import { MACHINE_CATEGORIES, MACHINE_STATUSES } from "@/lib/constants";
 import type { MachineStatus, MachineWithMeta, Zone } from "@/lib/types";
 
@@ -119,11 +120,18 @@ export function EquipmentClient({
             {filtered.map((machine) => (
               <tr key={machine.id}>
                 <td>
-                  <Link href={`/equipment/${machine.id}`} style={{ fontWeight: 800 }}>
-                    {machine.name}
-                  </Link>
-                  <div style={{ color: "var(--muted)", fontSize: 13 }}>
-                    {machine.assetTag} · {machine.manufacturer} {machine.model}
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <Link href={`/equipment/${machine.id}`} aria-label={`Open ${machine.name}`} style={{ flex: "0 0 auto", lineHeight: 0 }}>
+                      <MachineThumb photoPath={machine.photoPath} name={machine.name} size={44} />
+                    </Link>
+                    <div>
+                      <Link href={`/equipment/${machine.id}`} style={{ fontWeight: 800 }}>
+                        {machine.name}
+                      </Link>
+                      <div style={{ color: "var(--muted)", fontSize: 13 }}>
+                        {machine.assetTag} · {machine.manufacturer} {machine.model}
+                      </div>
+                    </div>
                   </div>
                 </td>
                 <td>{machine.zoneName}</td>

@@ -111,6 +111,12 @@ function migrate(db: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_work_orders_machine ON work_orders(machine_id);
     CREATE INDEX IF NOT EXISTS idx_pm_gym ON pm_tasks(gym_id);
   `);
+  // Machine reference photos (added later): migrate databases created before this column existed.
+  try {
+    db.exec("ALTER TABLE machines ADD COLUMN photo_path TEXT");
+  } catch {
+    // Column already exists.
+  }
 }
 
 export function getDb(): DatabaseSync {

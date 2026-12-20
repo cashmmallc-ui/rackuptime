@@ -2,16 +2,34 @@ import type { DatabaseSync } from "node:sqlite";
 import { daysAgo, daysFromNow, hoursAgo } from "./format";
 import {
   BIG_TEX_GYM,
+  BIG_TEX_MACHINE_PHOTOS,
   BIG_TEX_MACHINES,
   BIG_TEX_ZONES,
 } from "./bigtex-seed";
+
+/**
+ * Attach bundled Big Tex machine photos. Only fills machines that have no photo yet,
+ * so a photo uploaded by staff is never overwritten.
+ */
+export function applySeedMachinePhotos(db: DatabaseSync) {
+  const update = db.prepare(
+    "UPDATE machines SET photo_path = ? WHERE id = ? AND (photo_path IS NULL OR photo_path = '')",
+  );
+  for (const [id, photoPath] of Object.entries(BIG_TEX_MACHINE_PHOTOS)) {
+    update.run(photoPath, id);
+  }
+}
 
 export function seedIfEmpty(db: DatabaseSync) {
   const row = db.prepare("SELECT COUNT(*) AS count FROM gyms").get() as {
     count: number;
   };
-  if (row.count > 0) return;
+  if (row.count > 0) {
+    applySeedMachinePhotos(db);
+    return;
+  }
   seed(db);
+  applySeedMachinePhotos(db);
 }
 
 export function seed(db: DatabaseSync) {
