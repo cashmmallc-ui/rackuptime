@@ -70,8 +70,8 @@ export function ReportForm({
       {machine.openTickets > 0 ? (
         <div
           style={{
-            background: "#f8e7c4",
-            color: "#8a5a08",
+            background: "#3a0d0d",
+            color: "#ff8a8a",
             borderRadius: 14,
             padding: 12,
             fontWeight: 700,

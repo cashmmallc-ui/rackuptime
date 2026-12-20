@@ -78,7 +78,7 @@ export function AppShell({
             );
           })}
         </nav>
-        <div style={{ marginTop: "auto", color: "#aeb39f", fontSize: 13 }}>
+        <div style={{ marginTop: "auto", color: "var(--muted)", fontSize: 13 }}>
           Demo workspace. No login required — scan a QR code from any phone.
         </div>
       </aside>
@@ -104,7 +104,8 @@ export function AppShell({
                 border: "1px solid var(--line)",
                 borderRadius: 12,
                 padding: "10px 12px",
-                background: "white",
+                background: "var(--panel-2)",
+                color: "var(--ink)",
                 minWidth: 220,
               }}
             >
