@@ -1,5 +1,10 @@
 import type { DatabaseSync } from "node:sqlite";
 import { daysAgo, daysFromNow, hoursAgo } from "./format";
+import {
+  BIG_TEX_GYM,
+  BIG_TEX_MACHINES,
+  BIG_TEX_ZONES,
+} from "./bigtex-seed";
 
 export function seedIfEmpty(db: DatabaseSync) {
   const row = db.prepare("SELECT COUNT(*) AS count FROM gyms").get() as {
@@ -35,6 +40,16 @@ export function seed(db: DatabaseSync) {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
+  // Big Tex Gym is seeded first and sorts first alphabetically, so it is the
+  // default active gym when no gym cookie is set.
+  insertGym.run(
+    BIG_TEX_GYM.id,
+    BIG_TEX_GYM.name,
+    BIG_TEX_GYM.city,
+    BIG_TEX_GYM.address,
+    now,
+  );
+
   insertGym.run(
     "gym_ironhouse",
     "Ironhouse Athletics",
@@ -65,6 +80,9 @@ export function seed(db: DatabaseSync) {
     ["zn_ss_legs", "Leg Room"],
   ] as const;
 
+  BIG_TEX_ZONES.forEach(([id, name], index) =>
+    insertZone.run(id, BIG_TEX_GYM.id, name, index),
+  );
   ironhouseZones.forEach(([id, name], index) =>
     insertZone.run(id, "gym_ironhouse", name, index),
   );
@@ -299,6 +317,23 @@ export function seed(db: DatabaseSync) {
 
   for (const machine of machines) {
     insertMachine.run(...machine, now);
+  }
+
+  for (const [id, zoneId, name, assetTag, category, notes] of BIG_TEX_MACHINES) {
+    insertMachine.run(
+      id,
+      BIG_TEX_GYM.id,
+      zoneId,
+      name,
+      assetTag,
+      category,
+      "",
+      "",
+      "",
+      "operational",
+      notes,
+      now,
+    );
   }
 
   insertWo.run(
